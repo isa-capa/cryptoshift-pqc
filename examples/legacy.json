@@ -1,0 +1,13 @@
+{
+  "ssh_user": "rsa-2048",
+  "ssh_host": "rsa-2048",
+  "tls_version": "tls1.2",
+  "tls_leaf": "rsa",
+  "tls_chain": "rsa-ca",
+  "key_exchange": "x25519",
+  "email_encryption": "rsa",
+  "messaging": null,
+  "secret_transport": "rsa-no-forward-secrecy",
+  "jwt": "ps256",
+  "software_signing": "rsa"
+}

@@ -1,0 +1,3 @@
+# Tested versions; review advisories and refresh before deployment.
+cryptography==46.0.4
+PyJWT==2.13.0
