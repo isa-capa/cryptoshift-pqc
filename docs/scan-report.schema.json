@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CryptoShift static scan report, major schema version 1",
+  "type": "object",
+  "required": ["schema_version", "scanner_version", "project", "profile", "filters", "summary", "diagnostics", "next_actions", "findings"],
+  "properties": {
+    "schema_version": {"const": "cryptoshift.scan/1"},
+    "scanner_version": {"type": "string"},
+    "project": {"type": "string"},
+    "profile": {"enum": ["baseline", "rsa-emergency", "pqc-readiness"]},
+    "filters": {"type": "object", "required": ["severity", "confidence"], "properties": {
+      "severity": {"$ref": "#/$defs/severity"}, "confidence": {"$ref": "#/$defs/confidence"}
+    }},
+    "summary": {"type": "object", "required": ["complete", "files_scanned", "files_skipped",
+      "directories_skipped", "errors", "skip_reasons", "total_findings", "by_severity", "by_confidence",
+      "by_algorithm", "confirmed_dependencies", "potential_dependencies", "classical_migration_opportunities", "pqc_migration_opportunities"],
+      "properties": {
+        "complete": {"type": "boolean"}, "files_scanned": {"$ref": "#/$defs/count"},
+        "files_skipped": {"$ref": "#/$defs/count"}, "directories_skipped": {"$ref": "#/$defs/count"},
+        "errors": {"$ref": "#/$defs/count"}, "total_findings": {"$ref": "#/$defs/count"},
+        "skip_reasons": {"$ref": "#/$defs/counts"}, "by_severity": {"$ref": "#/$defs/counts"},
+        "by_confidence": {"$ref": "#/$defs/counts"}, "by_algorithm": {"$ref": "#/$defs/counts"},
+        "confirmed_dependencies": {"$ref": "#/$defs/count"}, "potential_dependencies": {"$ref": "#/$defs/count"},
+        "classical_migration_opportunities": {"$ref": "#/$defs/count"}, "pqc_migration_opportunities": {"$ref": "#/$defs/count"}
+      }},
+    "diagnostics": {"type": "array", "items": {"type": "object", "required": ["file", "reason", "material"],
+      "properties": {"file": {"type": "string"}, "reason": {"type": "string"}, "material": {"type": "boolean"}}}},
+    "next_actions": {"type": "array", "items": {"type": "string"}},
+    "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}}
+  },
+  "$defs": {
+    "count": {"type": "integer", "minimum": 0},
+    "counts": {"type": "object", "additionalProperties": {"$ref": "#/$defs/count"}},
+    "severity": {"enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]},
+    "confidence": {"enum": ["HIGH", "MEDIUM", "LOW"]},
+    "finding": {
+      "type": "object",
+      "required": ["rule_id", "title", "category", "severity", "confidence", "file", "line", "column", "algorithm", "key_size", "cryptographic_purpose", "quantum_status", "detection_type", "evidence", "description", "recommendation", "references", "fingerprint"],
+      "properties": {
+        "rule_id": {"type": "string", "pattern": "^CS-[0-9]{3}$"},
+        "title": {"type": "string"}, "category": {"type": "string"}, "severity": {"$ref": "#/$defs/severity"},
+        "confidence": {"$ref": "#/$defs/confidence"}, "file": {"type": "string"},
+        "line": {"type": ["integer", "null"], "minimum": 1}, "column": {"type": ["integer", "null"], "minimum": 1},
+        "algorithm": {"type": "string"}, "key_size": {"type": ["integer", "null"], "minimum": 1},
+        "cryptographic_purpose": {"type": "string"}, "quantum_status": {"enum": ["unknown", "historical-pqc", "standardized-pqc", "classical-public-key", "hybrid", "symmetric-or-hash"]},
+        "detection_type": {"type": "string"}, "evidence": {"type": "string"}, "description": {"type": "string"},
+        "recommendation": {"type": "string"}, "references": {"type": "array", "items": {"type": "string", "format": "uri"}},
+        "fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

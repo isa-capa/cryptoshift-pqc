@@ -1,0 +1,6 @@
+{
+  "signature_algorithm": "ML-DSA-65",
+  "cipher": "AES-256-GCM",
+  "jwt_algorithm": "Ed25519",
+  "algorithm": "ECDSA"
+}

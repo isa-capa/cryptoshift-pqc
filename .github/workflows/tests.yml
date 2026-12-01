@@ -14,3 +14,32 @@ jobs:
       - run: python3 -m venv .venv
       - run: .venv/bin/python -m pip install -r requirements-dev.txt
       - run: .venv/bin/python -m pytest -q -rs
+
+  scanner:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+        python: ['3.11', '3.14']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Scanner tests and offline JSON and SARIF schema validation
+        run: python -m coverage run --branch --source=cryptoshift.scanner -m pytest -q -rs tests --ignore=tests/test_lab.py
+      - run: python -m coverage report -m
+      - run: python -m cryptoshift --version
+      - run: python -m cryptoshift rules
+      - run: python -m cryptoshift scan examples/vulnerable-project --format json --output cryptoshift-report.json
+      - run: python -m cryptoshift scan examples/modern-project --profile pqc-readiness --format sarif --fail-on high --output cryptoshift.sarif
+      - name: Validate CLI report files
+        run: >-
+          python -c "import json; from pathlib import Path; from jsonschema import validate;
+          load=lambda p: json.loads(Path(p).read_text(encoding='utf-8'));
+          validate(load('cryptoshift-report.json'), load('docs/scan-report.schema.json'));
+          validate(load('cryptoshift.sarif'), load('tests/schemas/sarif-2.1.0.json'))"

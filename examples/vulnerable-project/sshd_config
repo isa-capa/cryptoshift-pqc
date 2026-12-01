@@ -1,0 +1,3 @@
+# Intentionally insecure explicit SHA-1 signature selections.
+HostKeyAlgorithms +ssh-rsa
+PubkeyAcceptedAlgorithms ^ssh-rsa
