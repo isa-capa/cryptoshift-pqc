@@ -10,3 +10,13 @@ __pycache__/
 .env*
 id_rsa*
 id_ed25519*
+.coverage
+.coverage.*
+coverage.xml
+coverage.json
+htmlcov/
+*.sarif
+cryptoshift-report*.json
+crypto-report*.md
+.cryptoshift-reports/
+*.tmp

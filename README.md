@@ -1,14 +1,80 @@
-# CryptoShift — RSA Migration & Post-Quantum Readiness Lab
+# CryptoShift PQC — Cryptographic Dependency Scanner
 
-**What if your application could no longer trust RSA-2048?**
+CryptoShift v0.2.0 uses 25 static analysis rules to inventory cryptographic dependencies in authorized local repositories. It identifies key-generation and verification calls, protocol settings and public certificates that depend on an RSA issuer. Its migration lab lets you exercise selected alternatives with synthetic keys.
 
-A small, reproducible Python + OpenSSL lab for crypto-agility, emergency trust retirement, and hybrid post-quantum migration. It uses real cryptographic primitives from existing libraries, not a custom cipher or key exchange. No external services or real credentials are needed.
+## Install and scan
 
-> Educational prototype, not a production migration tool, security audit, FIPS-validated module, or claim that RSA-2048 has been broken. The motivating November 2026 report remains unverified as of November 30, 2026. The migration rationale stands independently of the rumor.
+Use Python 3.11 or later and start in a trusted CryptoShift checkout. Supply the target directory as an argument. The scanner works offline after the Python dependencies are installed. Only the lab's `tls` and `sign` exercises require the OpenSSL 3.5+ executable.
 
-## Quick start
+**Windows PowerShell**
 
-Python 3.11+ is the intended range (tested on 3.13.5). OpenSSL **3.5+** on PATH is required for the TLS and ML-DSA exercises. Run from the repository root in an isolated development environment. The TLS exercise opens only an ephemeral loopback port.
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m cryptoshift scan .\examples\vulnerable-project
+```
+
+**POSIX shell** (tested on Ubuntu WSL, pending validation on macOS)
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m cryptoshift scan ./examples/modern-project --profile pqc-readiness
+```
+
+With the virtual environment active, use these commands on any platform.
+
+```sh
+python -m cryptoshift --version
+python -m cryptoshift rules
+python -m cryptoshift scan . --format json
+python -m cryptoshift scan . --format sarif --output cryptoshift.sarif
+python -m cryptoshift scan . --format markdown --output crypto-report.md
+python -m cryptoshift scan examples/modern-project --fail-on high
+```
+
+The baseline vulnerable fixture produces this terminal summary excerpt.
+
+```text
+Files scanned: 5 | Files skipped: 1 | Directories skipped: 0 | Scan errors: 0
+Findings: 23 total, 23 displayed
+By severity: CRITICAL 1, HIGH 8, MEDIUM 1, LOW 2, INFO 11
+```
+
+The critical finding is a JWT decode call that explicitly disables signature verification. The EC leaf and RSA CA in the same fixture demonstrate why a certificate's subject key and issuer signature need separate findings.
+
+## Scanner architecture and scope
+
+```mermaid
+flowchart LR
+    A[Authorized directory] --> B[Guarded discovery and bounded reads]
+    B --> C[Python AST and source patterns]
+    B --> D[Configuration and manifests]
+    B --> E[Public artifact inspection]
+    C --> F[Rules and profile]
+    D --> F
+    E --> F
+    B --> G[Coverage diagnostics]
+    F --> H[Ordered findings and fingerprints]
+    G --> I[Terminal, JSON, Markdown, SARIF]
+    H --> I
+```
+
+Python analysis resolves imports and simple local bindings. Bounded API patterns cover JavaScript, TypeScript, Java, Go, C/C++, C#, Rust, PHP, shell and PowerShell. The scanner also examines Dockerfiles, JSON, YAML, TOML, XML, INI, OpenSSL, Apache, Nginx, OpenSSH, Compose, Kubernetes and Terraform settings. Public PEM/DER certificates and keys, OpenSSH public keys and eight manifest families have dedicated handling.
+
+| Profile | Interpretation |
+| --- | --- |
+| `baseline` (default) | Identifies conventional risks such as RSA below 2048 bits, enabled TLS 1.0, legacy ciphers and disabled JWT verification. RSA-2048 is a migration inventory item. |
+| `rsa-emergency` | Models **hypothetical loss of trust in RSA**. RSA-dependent operations, enabled authentication settings and decoded RSA artifacts receive greater priority. |
+| `pqc-readiness` | Identifies classical public-key dependencies, standardized PQ schemes, hybrid exchange and historical implementations. Review items call for independent deployment and rollout evidence. |
+
+Use the rule ID, evidence type, confidence and local code context to triage a finding. A disabled SSH selector, a manifest declaration and a decoded public key support different conclusions. Review skip reasons before treating a clean result as sufficient coverage. In CI, exit code 2 takes precedence over a policy failure. The included workflow gates the modern fixture and checks the intentionally vulnerable fixture through explicit test expectations.
+
+Read the [scanner guide and CI examples](docs/scanner.md), [rule catalog](docs/rules.md), [threat model](docs/threat-model.md) and [release history](CHANGELOG.md).
+
+## Migration lab quick start
+
+Python 3.11+ is the intended range. Local v0.2.0 validation used Python 3.14.5 on Windows and Python 3.12.3 on Ubuntu WSL. OpenSSL **3.5+** on PATH is required for the TLS and ML-DSA exercises. Run from the repository root in an isolated development environment. The TLS exercise opens only an ephemeral loopback port.
 
 ```bash
 python -m venv .venv
@@ -83,4 +149,6 @@ The lab does not prove all production use cases are safe, test every trust-chain
 
 ## Contributions and roadmap
 
-Security-oriented reviews are welcome: reproducible tests, a stricter policy schema, CBOM/CycloneDX export, real isolated SSH integration, versioned crypto providers, independently trusted update verification, KMS test adapters, benchmarks and CI across classical/PQ-capable backends. Do not submit live credentials or production target data. See [LICENSE](LICENSE) (proposed MIT license; repository owner should review before publication).
+For scanner changes, include a minimal synthetic positive case and a nearby negative case. Run `python -m pytest -q` and the two fixture scans before submitting a pull request. Report sensitive defects through the channel in SECURITY.md. Candidate v0.3 work includes stronger cross-file evidence, reviewed finding baselines and a purpose-aware CBOM export.
+
+Security-oriented contributions include reproducible tests, a stricter policy schema, CBOM/CycloneDX export, isolated SSH integration, versioned crypto providers, independently trusted update verification, KMS test adapters and CI across classical/PQ-capable backends. Submit synthetic fixtures. See the [v0.2 security review](docs/security-review-v0.2.md) and [MIT license](LICENSE).

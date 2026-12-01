@@ -1,0 +1,4 @@
+# Synthetic declaration inventory. No installation is needed to scan this fixture.
+cryptography
+PyJWT
+PyCryptodome

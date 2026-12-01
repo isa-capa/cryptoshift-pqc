@@ -1,2 +1,4 @@
 -r requirements.txt
-pytest==9.0.2
+pytest==9.0.3
+coverage==7.13.1
+jsonschema==4.25.1
