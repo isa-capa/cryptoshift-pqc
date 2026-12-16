@@ -1,0 +1,17 @@
+name: Feature or research proposal
+description: Propose an improvement and describe how to evaluate it.
+body:
+  - type: markdown
+    attributes:
+      value: "For sensitive defects, follow the [private disclosure procedure](https://github.com/isa-capa/cryptoshift-pqc/blob/main/SECURITY.md)."
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Use case and proposed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evaluation
+    attributes:
+      label: Evaluation
+      description: Suggest synthetic cases, evidence, standards or cross-platform checks.

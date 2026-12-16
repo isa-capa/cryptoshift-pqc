@@ -1,6 +1,6 @@
 # Using the dependency scanner
 
-Run from a trusted CryptoShift checkout with its dependencies installed. Pass a local directory you are authorized to inspect. Invoke a trusted interpreter with `-B` if its own checkout must also stay free of Python bytecode caches. The scanner reads inputs locally. Reporting to a file requires an explicit new destination.
+Run the installed `cryptoshift` console command from a trusted working directory, or use `python -m cryptoshift` from a trusted checkout. Pass a local directory you are authorized to inspect. Invoke a trusted interpreter with `-B` if its own checkout must also stay free of Python bytecode caches. The scanner reads inputs locally. Reporting to a file requires an explicit new destination.
 
 ```sh
 python -m cryptoshift scan .

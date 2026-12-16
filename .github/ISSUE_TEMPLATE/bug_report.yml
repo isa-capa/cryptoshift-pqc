@@ -1,0 +1,26 @@
+name: Bug or detection error
+description: Report a reproducible problem using synthetic data.
+body:
+  - type: markdown
+    attributes:
+      value: "Sensitive vulnerability? Follow the [private disclosure procedure](https://github.com/isa-capa/cryptoshift-pqc/blob/main/SECURITY.md). Use synthetic inputs in public reports."
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include CryptoShift version or SHA, OS, Python, and OpenSSL for lab commands.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal synthetic example and command
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed result
+      description: Include applicable rule IDs, profile, exit code and coverage diagnostics.
+    validations:
+      required: true

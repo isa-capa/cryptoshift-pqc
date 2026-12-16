@@ -6,6 +6,7 @@ from jsonschema import Draft4Validator, Draft202012Validator
 import pytest
 
 from cryptoshift.__main__ import main
+from cryptoshift import __version__
 from cryptoshift.scanner.engine import scan
 from cryptoshift.scanner.models import Scan, display_path
 from cryptoshift.scanner.reporting import render
@@ -89,4 +90,4 @@ def test_cli_output_and_own_reports(tmp_path, monkeypatch, capsys):
     assert cli(monkeypatch, capsys, "scan", tmp_path, "--output", outpath)[0] == 2
     assert outpath.read_bytes() == before
     assert cli(monkeypatch, capsys, "rules")[1].count("CS-") >= 24
-    assert cli(monkeypatch, capsys, "--version")[1].strip() == "CryptoShift 0.2.0"
+    assert cli(monkeypatch, capsys, "--version")[1].strip() == f"CryptoShift {__version__}"

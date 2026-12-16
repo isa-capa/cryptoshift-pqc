@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cryptoshift-pqc"
+dynamic = ["version"]
+description = "Offline cryptographic dependency scanner and post-quantum readiness toolkit"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+maintainers = [{ name = "Isa" }]
+keywords = ["cryptography", "post-quantum", "crypto-agility", "static-analysis", "sarif"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security :: Cryptography",
+]
+dependencies = ["cryptography==50.0.2", "PyJWT==2.15.1"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.0.3", "coverage==7.13.1", "jsonschema==4.25.1"]
+release = ["build==1.6.1", "twine==7.0.0"]
+
+[project.scripts]
+cryptoshift = "cryptoshift.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/isa-capa/cryptoshift-pqc"
+Documentation = "https://github.com/isa-capa/cryptoshift-pqc/blob/main/docs/scanner.md"
+Issues = "https://github.com/isa-capa/cryptoshift-pqc/issues"
+
+[tool.hatch.version]
+path = "cryptoshift/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+include = ["/cryptoshift/**/*.py"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/cryptoshift/**/*.py", "/README.md", "/LICENSE", "/pyproject.toml"]

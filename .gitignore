@@ -20,3 +20,6 @@ cryptoshift-report*.json
 crypto-report*.md
 .cryptoshift-reports/
 *.tmp
+dist/
+build/
+*.egg-info/

@@ -1,6 +1,6 @@
 # Security policy
 
-CryptoShift includes an offline dependency scanner and a synthetic migration lab. Scan authorized local directories from a trusted checkout. Use synthetic inputs for the lab exercises. The scanner accepts hostile repository content, including filenames, ignore patterns, configuration, certificates and public keys.
+CryptoShift includes an offline dependency scanner and a synthetic migration lab. Run a verified installation or trusted checkout from a trusted working directory and pass the authorized scan target as an argument. Use synthetic inputs for the lab exercises. The scanner accepts hostile repository content, including filenames, ignore patterns, configuration, certificates and public keys.
 
 The scanner bounds discovery and parsing, rejects filesystem redirections and creates report files exclusively. Reports retain relative paths, cryptographic metadata and public certificate fingerprints. These can identify infrastructure, so review the destination and intended recipients. Use an isolated read-only copy for repositories that can change during analysis. Details of coverage, parser limits and filesystem assumptions appear in the [scanner threat model](docs/threat-model.md).
 

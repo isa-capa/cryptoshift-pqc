@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — Open Source Distribution & Community (unreleased)
+
+- Added Python wheel and source distributions, a `cryptoshift` console command and development and release extras. Module execution and the six migration exercises remain available.
+- Added archive inventory, installed-wheel and metadata checks, cross-platform packaging CI, and a manually approved PyPI Trusted Publishing workflow.
+- Added contributor, disclosure, citation and roadmap guidance, issue forms, a pull request template and Dependabot configuration.
+
 ## 0.2.0 — Cryptographic Dependency Scanner
 
 - Added 25 rules for recursive offline scanning of local source, configuration, dependency declarations and public cryptographic artifacts.

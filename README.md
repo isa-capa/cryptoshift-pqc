@@ -1,34 +1,46 @@
-# CryptoShift PQC — Cryptographic Dependency Scanner
+# CryptoShift PQC
 
-CryptoShift v0.2.0 uses 25 static analysis rules to inventory cryptographic dependencies in authorized local repositories. It identifies key-generation and verification calls, protocol settings and public certificates that depend on an RSA issuer. Its migration lab lets you exercise selected alternatives with synthetic keys.
+**Discover. Assess. Migrate.**
+
+**Cryptographic Dependency Scanner & Post-Quantum Readiness Toolkit**
+
+[![Main tests](https://github.com/isa-capa/cryptoshift-pqc/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/isa-capa/cryptoshift-pqc/actions/workflows/tests.yml)
+![Source version](https://img.shields.io/badge/source-0.2.1-blue)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/isa-capa/cryptoshift-pqc/blob/main/LICENSE)
+![Python requirement](https://img.shields.io/badge/python-3.11%2B-blue)
+[![Detection rules](https://img.shields.io/badge/rules-25-blue)](https://github.com/isa-capa/cryptoshift-pqc/blob/main/docs/rules.md)
+![Analysis](https://img.shields.io/badge/analysis-offline-green)
+
+Find where an authorized codebase generates keys, verifies signatures, configures protocols or depends on an RSA issuer. The scanner applies 25 static rules and records the evidence behind each finding. The migration lab lets you exercise selected alternatives with synthetic keys.
 
 ## Install and scan
 
-Use Python 3.11 or later and start in a trusted CryptoShift checkout. Supply the target directory as an argument. The scanner works offline after the Python dependencies are installed. Only the lab's `tls` and `sign` exercises require the OpenSSL 3.5+ executable.
+Use Python 3.11 or later. Install the 0.2.1 candidate from its trusted checkout or a locally verified wheel. Public PyPI publication is pending. For an isolated application install from the checkout, use `pipx install .`. Only the lab's `tls` and `sign` exercises need an OpenSSL 3.5+ executable with hybrid support on PATH. Scans run offline after installation.
 
 **Windows PowerShell**
 
 ```powershell
 py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m cryptoshift scan .\examples\vulnerable-project
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\cryptoshift.exe scan .\examples\vulnerable-project
 ```
 
 **POSIX shell** (tested on Ubuntu WSL, pending validation on macOS)
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m cryptoshift scan ./examples/modern-project --profile pqc-readiness
+.venv/bin/python -m pip install .
+.venv/bin/cryptoshift scan ./examples/modern-project --profile pqc-readiness
 ```
 
-With the virtual environment active, use these commands on any platform.
+With the environment active, run `cryptoshift scan .` inside an authorized project. The installed console command and `python -m cryptoshift` accept the same arguments. When analyzing unfamiliar code, invoke the installed console command from a trusted directory and supply the target path.
 
 ```sh
-python -m cryptoshift --version
-python -m cryptoshift rules
-python -m cryptoshift scan . --format json
-python -m cryptoshift scan . --format sarif --output cryptoshift.sarif
+cryptoshift --version
+cryptoshift rules
+cryptoshift scan . --profile pqc-readiness
+cryptoshift scan . --format json
+cryptoshift scan . --format sarif --output cryptoshift.sarif
 python -m cryptoshift scan . --format markdown --output crypto-report.md
 python -m cryptoshift scan examples/modern-project --fail-on high
 ```
@@ -70,7 +82,7 @@ Python analysis resolves imports and simple local bindings. Bounded API patterns
 
 Use the rule ID, evidence type, confidence and local code context to triage a finding. A disabled SSH selector, a manifest declaration and a decoded public key support different conclusions. Review skip reasons before treating a clean result as sufficient coverage. In CI, exit code 2 takes precedence over a policy failure. The included workflow gates the modern fixture and checks the intentionally vulnerable fixture through explicit test expectations.
 
-Read the [scanner guide and CI examples](docs/scanner.md), [rule catalog](docs/rules.md), [threat model](docs/threat-model.md) and [release history](CHANGELOG.md).
+Read the [scanner guide and CI examples](https://github.com/isa-capa/cryptoshift-pqc/blob/main/docs/scanner.md), [rule catalog](https://github.com/isa-capa/cryptoshift-pqc/blob/main/docs/rules.md), [threat model](https://github.com/isa-capa/cryptoshift-pqc/blob/main/docs/threat-model.md) and [release history](https://github.com/isa-capa/cryptoshift-pqc/blob/main/CHANGELOG.md).
 
 ## Migration lab quick start
 
@@ -132,7 +144,7 @@ The hybrid TLS group is implemented by OpenSSL. The lab does not combine X25519 
 
 Synthetic RSA-compromise policy scenario; no factoring, attack code, live credential acquisition or claim to detect compromise. Test cases cover retired and unknown key IDs, wrong algorithms, unsigned tokens, modified signatures, incorrect JWT claims, ciphertext/context/key tampering, SSH key classification, ECC leaf with RSA issuer signature, actual hybrid TLS and tampered PQ signature.
 
-The lab does not prove all production use cases are safe, test every trust-chain arrangement, implement distributed atomic cutover, guarantee secure memory erasure, or independently validate library implementations. Python cannot guarantee secret zeroization. OpenSSL uses synthetic temporary private files removed on normal exit, not secure deletion. See [SECURITY.md](SECURITY.md).
+The lab does not prove all production use cases are safe, test every trust-chain arrangement, implement distributed atomic cutover, guarantee secure memory erasure, or independently validate library implementations. Python cannot guarantee secret zeroization. OpenSSL uses synthetic temporary private files removed on normal exit, not secure deletion. See [SECURITY.md](https://github.com/isa-capa/cryptoshift-pqc/blob/main/SECURITY.md).
 
 ## Standards and references
 
@@ -149,6 +161,6 @@ The lab does not prove all production use cases are safe, test every trust-chain
 
 ## Contributions and roadmap
 
-For scanner changes, include a minimal synthetic positive case and a nearby negative case. Run `python -m pytest -q` and the two fixture scans before submitting a pull request. Report sensitive defects through the channel in SECURITY.md. Candidate v0.3 work includes stronger cross-file evidence, reviewed finding baselines and a purpose-aware CBOM export.
+For a detection change, include a synthetic positive case and a nearby negative case. Cryptography reviews, cross-platform results and independent accuracy studies are welcome. Sensitive defects need a private reporting channel. [Contributor guide](https://github.com/isa-capa/cryptoshift-pqc/blob/main/CONTRIBUTING.md) · [Security policy](https://github.com/isa-capa/cryptoshift-pqc/blob/main/SECURITY.md) · [Security review](https://github.com/isa-capa/cryptoshift-pqc/blob/main/docs/security-review-v0.2.md)
 
-Security-oriented contributions include reproducible tests, a stricter policy schema, CBOM/CycloneDX export, isolated SSH integration, versioned crypto providers, independently trusted update verification, KMS test adapters and CI across classical/PQ-capable backends. Submit synthetic fixtures. See the [v0.2 security review](docs/security-review-v0.2.md) and [MIT license](LICENSE).
+The next development milestone is the v0.3 Cryptographic Intelligence Engine. CBOM export is planned for v0.4. [Roadmap](https://github.com/isa-capa/cryptoshift-pqc/blob/main/ROADMAP.md) · [Distribution and publication guide](https://github.com/isa-capa/cryptoshift-pqc/blob/main/docs/releases/v0.2.1.md) · [MIT license](https://github.com/isa-capa/cryptoshift-pqc/blob/main/LICENSE)
